@@ -2,6 +2,7 @@
 // Question bank: OSHC Safety Quiz Handbook 2026, loaded from data/bank.js as window.SAFETY_BANK.
 // The passcode is a front-end gate, not security.
 // Every screen is sized to the viewport so a phone never has to scroll the page.
+
 (function () {
   "use strict";
 
