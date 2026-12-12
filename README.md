@@ -12,7 +12,7 @@ To use it on a phone, copy the whole folder across (keep the `data` folder next 
 
 ## Passcode
 
-`tnd`
+If u know, u know
 
 The passcode is a simple front-end gate, not security. It is asked once per browser and then remembered.
 
