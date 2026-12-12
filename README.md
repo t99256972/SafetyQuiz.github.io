@@ -12,7 +12,7 @@ To use it on a phone, copy the whole folder across (keep the `data` folder next 
 
 ## Passcode
 
-If u know, u know
+`tnd`
 
 The passcode is a simple front-end gate, not security. It is asked once per browser and then remembered.
 
@@ -34,10 +34,10 @@ The passcode is a simple front-end gate, not security. It is asked once per brow
 
 Progress is stored in the browser's localStorage under these keys:
 
-- `safety_quiz_tnd_access_ok`: passcode already entered
-- `safety_quiz_tnd_settings`: last used settings
-- `safety_quiz_tnd_wrong`: wrong-answer book
-- `safety_quiz_tnd_history`: result history
+- `safety_quiz_access_ok`: passcode already entered
+- `safety_quiz_settings`: last used settings
+- `safety_quiz_wrong`: wrong-answer book
+- `safety_quiz_history`: result history
 
 The data belongs to the browser and the location the page was opened from. A different browser, or a moved copy of the folder, starts fresh. Use 清除紀錄 on the setup screen to clear the history and the wrong-answer book.
 
@@ -79,7 +79,6 @@ Expected JSON shape:
 
 This is a copy of the 2026 standalone (the original in `000-CollectionBox/SafetyQuiz-Standalone-20261111` is unchanged).
 
-- Passcode is `tnd`.
 - Chapter 21 (2025年職安健狀況, 72 questions) is written from the Legislative Council paper CB(1)482/2026(02) and the Labour Department booklet 《職業安全及健康統計數字 2025》.
 - Chapter 22 (意外摘要 2023-10/2026, 57 questions) is written from the accident summary table.
 - Chapters 21 and 22 show their source document instead of a handbook page number.

@@ -6,7 +6,7 @@
   "use strict";
 
   var PASS = "tnd";
-  var KEY = { gate: "safety_quiz_tnd_access_ok", settings: "safety_quiz_tnd_settings", wrong: "safety_quiz_tnd_wrong", history: "safety_quiz_tnd_history" };
+  var KEY = { gate: "safety_quiz_access_ok", settings: "safety_quiz_settings", wrong: "safety_quiz_wrong", history: "safety_quiz_history" };
   var LETTERS = ["A", "B", "C"];
   var ALL_CH = Array.from({ length: 22 }, function (_, i) { return i + 1; });
   var DEFAULTS = {
@@ -162,7 +162,7 @@
     if (screen !== "quiz") return;
     var z = Z; if (!z || z.done) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    var k = e.key.toLowerCase(), pos = { a: 0, b: 1, c: 2, "1": 0, "2": 1, "3": 2 }[k];
+    var k = e.key.toLowerCase(), pos = { a: 0, b: 1, c: 2, "1": 0, "2": 1, "3": 2, z: 0 , x: 1 }[k];
     var it = z.items[z.i];
     if (pos !== undefined) { choose(it.order[pos]); e.preventDefault(); }
     else if ((k === "enter" || k === "arrowright") && (z.mode === "exam" || answered(it))) { next(); e.preventDefault(); }
