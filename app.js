@@ -6,9 +6,9 @@
   "use strict";
 
   var PASS = "tnd";
-  var KEY = { gate: "safety_quiz_access_ok", settings: "safety_quiz_settings", wrong: "safety_quiz_wrong", history: "safety_quiz_history" };
+  var KEY = { gate: "safety_quiz_tnd_access_ok", settings: "safety_quiz_tnd_settings", wrong: "safety_quiz_tnd_wrong", history: "safety_quiz_tnd_history" };
   var LETTERS = ["A", "B", "C"];
-  var ALL_CH = Array.from({ length: 20 }, function (_, i) { return i + 1; });
+  var ALL_CH = Array.from({ length: 22 }, function (_, i) { return i + 1; });
   var DEFAULTS = {
     chapters: ALL_CH, count: 50, mode: "practice", timer: "question",
     perQ: 20, totalMin: 30, shuffleQ: true, shuffleO: true, autoNext: false, onlyWrong: false
@@ -162,7 +162,7 @@
     if (screen !== "quiz") return;
     var z = Z; if (!z || z.done) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    var k = e.key.toLowerCase(), pos = { a: 0, b: 1, c: 2, "1": 0, "2": 1, "3": 2, z: 0 , x: 2 }[k];
+    var k = e.key.toLowerCase(), pos = { a: 0, b: 1, c: 2, "1": 0, "2": 1, "3": 2 }[k];
     var it = z.items[z.i];
     if (pos !== undefined) { choose(it.order[pos]); e.preventDefault(); }
     else if ((k === "enter" || k === "arrowright") && (z.mode === "exam" || answered(it))) { next(); e.preventDefault(); }
@@ -214,7 +214,7 @@
     h += "</div>";
 
     h += '<div id="sq-body" class="q-body" data-keep="q' + z.i + '">' +
-      '<div class="q-meta"><span class="chip">第' + q.ch + "章 " + esc(chName(q.ch)) + "</span><span>" + esc(q.id) + " · 手冊 p." + esc(q.p) + "</span></div>" +
+      '<div class="q-meta"><span class="chip">第' + q.ch + "章 " + esc(chName(q.ch)) + "</span><span>" + esc(q.id) + " · " + (q.s ? esc(q.s) : "手冊 p." + esc(q.p)) + "</span></div>" +
       '<h2 class="q-text' + (long ? " long" : "") + '">' + esc(q.q) + "</h2>" +
       '<div class="opts">';
     it.order.forEach(function (oi, pos) {
@@ -264,7 +264,7 @@
     if (review.length) {
       review.forEach(function (x) {
         var ok = x.pick === x.q.a;
-        h += '<div class="r-item' + (ok ? " ok" : "") + '"><div class="tag">' + esc(x.q.id) + " · 第" + x.q.ch + "章 · p." + esc(x.q.p) + " · " +
+        h += '<div class="r-item' + (ok ? " ok" : "") + '"><div class="tag">' + esc(x.q.id) + " · 第" + x.q.ch + "章 · " + (x.q.s ? esc(x.q.s) : "p." + esc(x.q.p)) + " · " +
           (x.pick === null ? (x.timedOut ? "時間到" : "未答") : ok ? "答對" : "你的答案已劃線") + "</div>" +
           '<div class="qq">' + esc(x.q.q) + "</div><ul>";
         x.order.forEach(function (oi, pos) {

@@ -1,6 +1,6 @@
 # 職安健常識問答 Safety Quiz (standalone)
 
-An offline practice tool for the OSHC Safety Quiz handbook, 2026 edition: 20 chapters, 1638 multiple choice questions (A/B/C).
+An offline practice tool for the OSHC Safety Quiz handbook, 2026 edition: 22 chapters, 1767 multiple choice questions (A/B/C).
 
 It is plain HTML, CSS and JavaScript. There is no build step, no install, no server and no network access. Everything it needs is inside this folder.
 
@@ -12,14 +12,14 @@ To use it on a phone, copy the whole folder across (keep the `data` folder next 
 
 ## Passcode
 
-if you know, u know
+`tnd`
 
 The passcode is a simple front-end gate, not security. It is asked once per browser and then remembered.
 
 ## Features
 
 - Passcode gate before the quiz loads.
-- Chapter selection across all 20 chapters (select all, clear, or pick any mix).
+- Chapter selection across all 22 chapters (select all, clear, or pick any mix).
 - Question count: 10, 20, 50, 100 or all.
 - Two modes: practice (the answer is shown at once) and exam (answers are shown at the end, and you can go back and change them).
 - Countdown: off, per question (5 to 120 seconds) or whole paper (5 to 180 minutes).
@@ -34,10 +34,10 @@ The passcode is a simple front-end gate, not security. It is asked once per brow
 
 Progress is stored in the browser's localStorage under these keys:
 
-- `safety_quiz_access_ok`: passcode already entered
-- `safety_quiz_settings`: last used settings
-- `safety_quiz_wrong`: wrong-answer book
-- `safety_quiz_history`: result history
+- `safety_quiz_tnd_access_ok`: passcode already entered
+- `safety_quiz_tnd_settings`: last used settings
+- `safety_quiz_tnd_wrong`: wrong-answer book
+- `safety_quiz_tnd_history`: result history
 
 The data belongs to the browser and the location the page was opened from. A different browser, or a moved copy of the folder, starts fresh. Use 清除紀錄 on the setup screen to clear the history and the wrong-answer book.
 
@@ -74,3 +74,14 @@ Expected JSON shape:
 ```
 
 `a` is the index of the correct option, `p` is the handbook page, and an optional `"k": 1` keeps the options in printed order when they refer to each other.
+
+## TND edition changes
+
+This is a copy of the 2026 standalone (the original in `000-CollectionBox/SafetyQuiz-Standalone-20261111` is unchanged).
+
+- Passcode is `tnd`.
+- Chapter 21 (2025年職安健狀況, 72 questions) is written from the Legislative Council paper CB(1)482/2026(02) and the Labour Department booklet 《職業安全及健康統計數字 2025》.
+- Chapter 22 (意外摘要 2023-10/2026, 57 questions) is written from the accident summary table.
+- Chapters 21 and 22 show their source document instead of a handbook page number.
+- Saved progress uses separate `safety_quiz_tnd_*` browser keys, so it does not mix with the `rd` edition.
+- Rebuild: `node build-extra.js source/bank-2026-original.js` (merges `source/extra-questions.js` into `data/bank.js`).
