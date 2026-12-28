@@ -2,14 +2,13 @@
 // Question bank: OSHC Safety Quiz Handbook 2026, loaded from data/bank.js as window.SAFETY_BANK.
 // The passcode is a front-end gate, not security.
 // Every screen is sized to the viewport so a phone never has to scroll the page.
-
 (function () {
   "use strict";
 
   var PASS = "tnd";
-  var KEY = { gate: "safety_quiz_access_ok", settings: "safety_quiz_settings", wrong: "safety_quiz_wrong", history: "safety_quiz_history" };
+  var KEY = { gate: "safety_quiz_tnd_access_ok", settings: "safety_quiz_tnd_settings", wrong: "safety_quiz_tnd_wrong", history: "safety_quiz_tnd_history" };
   var LETTERS = ["A", "B", "C"];
-  var ALL_CH = Array.from({ length: 22 }, function (_, i) { return i + 1; });
+  var ALL_CH = [];         // every chapter number in the bank, filled by syncChapters()
   var DEFAULTS = {
     chapters: ALL_CH, count: 50, mode: "practice", timer: "question",
     perQ: 20, totalMin: 30, shuffleQ: true, shuffleO: true, autoNext: false, onlyWrong: false
@@ -37,13 +36,21 @@
   // ---------- state ----------
   var root = document.getElementById("app");
   var bank = window.SAFETY_BANK && Array.isArray(window.SAFETY_BANK.questions) && Array.isArray(window.SAFETY_BANK.chapters) ? window.SAFETY_BANK : null;
+  var custom = bank && window.SAFETY_CUSTOM && window.XLSX ? window.SAFETY_CUSTOM : null;   // user imported chapters, optional
+  function syncChapters() {
+    if (custom) custom.merge(bank);
+    if (bank) ALL_CH = bank.chapters.map(function (c) { return c.n; });
+    DEFAULTS.chapters = ALL_CH;
+  }
+  syncChapters();
   var gateOpen = !gateSeen();
   var S = Object.assign({}, DEFAULTS, asObject(load(KEY.settings, {})));
   if (!Array.isArray(S.chapters)) S.chapters = ALL_CH;
+  S.chapters = S.chapters.filter(function (n) { return ALL_CH.indexOf(n) >= 0; });   // a custom chapter may be gone
   var wrong = asObject(load(KEY.wrong, {}));
   var history = load(KEY.history, []);
   if (!Array.isArray(history)) history = [];
-  var sheet = false;
+  var sheet = false, sheetTab = "builtin";   // builtin | custom
   var showAll = false;
   var Z = null;            // the running quiz
   var screen = "setup";    // setup | quiz | result
@@ -158,12 +165,12 @@
     document.getElementById("sq-timer-bar").style.width = (t.left / t.total) * 100 + "%";
   }
 
-  // keyboard: A/B/C or 1/2/3, Enter/right arrow next, left arrow back
+  // keyboard: A/B/C, 1/2/3 or Z/X/C (screen positions 1/2/3), Enter/right arrow next, left arrow back
   window.addEventListener("keydown", function (e) {
     if (screen !== "quiz") return;
     var z = Z; if (!z || z.done) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    var k = e.key.toLowerCase(), pos = { a: 0, b: 1, c: 2, "1": 0, "2": 1, "3": 2, z: 0 , x: 1 }[k];
+    var k = e.key.toLowerCase(), pos = { a: 0, b: 1, c: 2, "1": 0, "2": 1, "3": 2, z: 0, x: 1 }[k];
     var it = z.items[z.i];
     if (pos !== undefined) { choose(it.order[pos]); e.preventDefault(); }
     else if ((k === "enter" || k === "arrowright") && (z.mode === "exam" || answered(it))) { next(); e.preventDefault(); }
@@ -241,6 +248,16 @@
     return h;
   }
 
+  // one small line listing the settings the quiz was run with
+  function settingsLine(z) {
+    var t = z.mode === "practice" ? "練習" : "考試";
+    t += z.timer === "off" ? " · 倒數 關" : z.timer === "question" ? " · 每題 " + z.perQ + " 秒" : " · 全卷 " + Math.round(z.totalSec / 60) + " 分鐘";
+    t += " · 題目亂序 " + (S.shuffleQ ? "開" : "關") + " · 選項亂序 " + (S.shuffleO ? "開" : "關");
+    if (z.mode === "practice") t += " · 自動下一題 " + (S.autoNext ? "開" : "關");
+    if (z.label.indexOf("錯題") >= 0) t += " · 只做錯題";
+    return t;
+  }
+
   // result: summary fixed, review list scrolls inside its own box
   function viewResult() {
     var z = Z, items = z.items, right = rightCount(items), pct = Math.round((right / items.length) * 100);
@@ -252,6 +269,7 @@
     var h = '<div class="full"><div class="r-main"><div class="r-card">' +
       '<div class="r-score ' + pctColor(pct) + '">' + right + " / " + items.length + " · " + pct + "%</div>" +
       '<div class="r-sub">' + Math.floor(secs / 60) + "m " + (secs % 60) + "s" + (missed ? " · " + missed + " 未答" : "") + (z.endedEarly ? " · 提早結束" : "") + " · " + esc(z.label) + "</div>" +
+      '<div class="r-set">' + esc(settingsLine(z)) + "</div>" +
       '<div class="r-chs">';
     Object.keys(byCh).sort(function (a, b) { return +a - +b; }).forEach(function (ch) {
       var c = byCh[ch];
@@ -294,7 +312,7 @@
     var last = history[0];
 
     var h = '<div class="page setup"><main class="setup-main">' +
-      '<div class="setup-head"><h1>職安健常識問答</h1><span class="xs muted">手冊 ' + esc(bank.edition) + " · " + bank.questions.length + " 題</span></div>" +
+      '<div class="setup-head"><h1>職安健常識問答</h1><span class="xs muted">手冊 ' + esc(bank.edition) + " · " + bank.questions.length + ' 題 · <a class="study-link" href="study.html">研讀</a></span></div>' +
       '<div id="sq-setup" class="card" data-keep="setup">';
 
     h += '<button data-act="sheet-open" class="ch-btn"><span><span class="lbl">章節 Chapters</span><span class="val">' + esc(chLabel) + '</span></span><span class="go">更改 ›</span></button>';
@@ -324,15 +342,20 @@
 
     if (sheet) {
       h += '<div class="sheet-back" data-act="sheet-close" data-self="1"><div class="sheet">' +
-        '<div class="sheet-head"><span>章節 Chapters</span><div class="acts">' +
+        '<div class="sheet-head"><span>章節 Chapters</span><div class="acts' + (sheetTab === "custom" ? " off" : "") + '">' +
         '<button data-act="ch-all" class="pill">全選</button><button data-act="ch-none" class="pill">清除</button></div></div>' +
-        '<div class="ch-grid" data-keep="sheet">';
-      bank.chapters.forEach(function (c) {
-        var on = S.chapters.indexOf(c.n) >= 0;
-        h += '<button data-act="ch" data-v="' + c.n + '" class="ch-item' + (on ? " on" : "") + '"><span class="box">' + (on ? "✓" : "") +
-          '</span><span class="name">' + c.n + ". " + esc(c.name) + '</span><span class="cnt">' + c.count + "</span></button>";
-      });
-      h += '</div><button data-act="sheet-close" class="btn-dark">完成 · 已選 ' + S.chapters.length + " 章</button></div></div>";
+        (custom ? custom.tabsHtml(sheetTab) : "");
+      if (custom && sheetTab === "custom") h += custom.panelHtml();
+      else {
+        h += '<div class="ch-grid" data-keep="sheet">';
+        bank.chapters.forEach(function (c) {
+          var on = S.chapters.indexOf(c.n) >= 0;
+          h += '<button data-act="ch" data-v="' + c.n + '" class="ch-item' + (on ? " on" : "") + (c.custom ? " custom" : "") + '"><span class="box">' + (on ? "✓" : "") +
+            '</span><span class="name">' + c.n + ". " + esc(c.name) + "</span>" + (c.custom ? '<span class="badge">自訂</span>' : "") + '<span class="cnt">' + c.count + "</span></button>";
+        });
+        h += "</div>";
+      }
+      h += '<button data-act="sheet-close" class="btn-dark">完成 · 已選 ' + S.chapters.length + " 章</button></div></div>";
     }
     return h + "</div>";
   }
@@ -376,7 +399,8 @@
       history = []; wrong = {}; save(KEY.history, []); save(KEY.wrong, {}); render();
     },
     start: function () { startQuiz(getPool(), false); },
-    "sheet-open": function () { sheet = true; render(); },
+    "sheet-open": function () { sheet = true; sheetTab = "builtin"; render(); },
+    "sheet-tab": function (el) { sheetTab = el.dataset.v; render(); },
     "sheet-close": function () { sheet = false; render(); },
     "ch-all": function () { set({ chapters: ALL_CH }); },
     "ch-none": function () { set({ chapters: [] }); },
@@ -393,6 +417,21 @@
     again: function () { startQuiz(getPool(), false); },
     setup: function () { Z = null; screen = "setup"; render(); }
   };
+  if (custom) {
+    var host = {
+      render: render,
+      // after an import or a removal: renumber, select what was just imported, drop what is gone
+      changed: function (added, ids) {
+        syncChapters();
+        ids.forEach(function (id) { delete wrong[id]; });   // a freed id never passes its old wrong count to a new question
+        save(KEY.wrong, wrong);
+        var chs = S.chapters.concat(added);
+        set({ chapters: ALL_CH.filter(function (n) { return chs.indexOf(n) >= 0; }) });
+      }
+    };
+    Object.assign(actions, custom.actions(host));
+    root.addEventListener("change", function (e) { if (e.target.id === "sq-files") custom.pickFiles(e.target, host); });
+  }
   root.addEventListener("click", function (e) {
     var el = e.target.closest("[data-act]");
     if (!el || !root.contains(el) || el.disabled) return;
